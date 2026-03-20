@@ -1,0 +1,26 @@
+idea:
+  title: The Counter Example Machine
+  domain: artificial_intelligence
+  hypothesis: 'It is possible to build an agent that systematically finds counter-examples
+    to fixed hypotheses in research papers, such as identifying cases where probes
+    are inaccurate or domains where proposed techniques fail but are not reported.
+
+    '
+  background:
+    description: 'Something that seems like it would require a lot less prowess than
+      coming up with a new research direction and pursuing it, is finding counter
+      examples to a fixed hypothesis. Given the excitement around agents, can we make
+      an agent that just attempts to find counter-examples to papers, e.g., places
+      where probes are inaccurate, domains where techniques don''t work that weren''t
+      mentioned in the paper, etc.?
+
+      '
+  metadata:
+    author: Ari Holtzman
+    source: IdeaHub
+    source_url: https://hypogenic.ai/ideahub/idea/1RJIPoTwwwTDsH5LRgxU
+    idea_id: the_counter_example_machine_20260320_145216_535a6519
+    created_at: '2026-03-20T14:52:16.927682'
+    status: submitted
+    github_repo_name: counter-example-machine-claude
+    github_repo_url: https://github.com/Hypogenic-AI/counter-example-machine-claude
