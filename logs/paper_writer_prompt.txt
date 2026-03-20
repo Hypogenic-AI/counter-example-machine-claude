@@ -1,0 +1,723 @@
+You are an academic paper writer. Generate a complete NEURIPS style paper
+based on the experiment results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .claude/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW EXAMPLES: Browse paper_examples/ for formatting and language patterns:
+   - Look at sections/1.introduction.tex for language style
+   - Look at tables/*.tex for table formatting
+   - Look at commands/*.tex for macro usage
+4. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex) are pre-copied to paper_draft/commands/
+
+CRITICAL: Reference example papers for FORMATTING and LANGUAGE STYLE only.
+Do NOT copy content, phrasing, or narrative structure from the example papers.
+The examples are in a different research domain - focus only on presentation style.
+
+════════════════════════════════════════════════════════════════════════════════
+                            EXPERIMENT REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# The Counter Example Machine: Research Report
+
+## 1. Executive Summary
+
+We built and evaluated an LLM-based agent that systematically finds counter-examples to scientific claims in research papers. Using three agent strategies (naive prompting, structured falsification, and evidence-grounded search) powered by GPT-4.1, we tested on 100 balanced claims from the SciFact dataset with known SUPPORT/CONTRADICT labels. **The evidence-grounded agent achieved an AUROC of 0.935, correctly classifying 90% of claims**, significantly outperforming both naive (AUROC=0.839) and structured (AUROC=0.825) approaches. This demonstrates that automated counter-example generation for scientific claims is feasible and that grounding in evidence substantially improves detection accuracy.
+
+## 2. Goal
+
+**Hypothesis**: It is possible to build an agent that systematically finds counter-examples to fixed hypotheses in research papers, such as identifying cases where probes are inaccurate or domains where proposed techniques fail but are not reported.
+
+**Why this matters**: Research papers often present results on specific benchmarks but fail to disclose where techniques break down. Kapoor &amp; Narayanan (2023) found data leakage in 294 papers across 17 fields. An automated counter-example machine would serve as a scientific quality control tool — complementing peer review by systematically probing claims for weaknesses.
+
+**Sub-hypotheses tested**:
+- **H1**: An LLM agent can distinguish claims with counter-evidence from those without (above chance).
+- **H2**: Structured falsification (CheckList-inspired categories) outperforms naive prompting.
+- **H3**: Evidence-grounded generation outperforms both ungrounded approaches.
+
+## 3. Data Construction
+
+### Dataset Description
+**SciFact** (Wadden et al., 2020): A dataset of 1,409 expert-written scientific claims paired with 5,183 PubMed abstracts. Each claim has evidence annotations indicating SUPPORT or CONTRADICT at the sentence level.
+
+- **Source**: Allen Institute for AI
+- **Domain**: Biomedical sciences
+- **Size**: 300 dev claims, 5,183 corpus abstracts
+- **Labels**: Expert-annotated SUPPORT/CONTRADICT with sentence-level evidence
+
+### Example Samples
+
+| Claim | Label | Evidence |
+|-------|-------|----------|
+| &#34;A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha(+)-thalassemia trait subjects.&#34; | CONTRADICT | Evidence from PMID 18174210 contradicts this |
+| &#34;Antiretroviral therapy reduces rates of tuberculosis across a broad range of CD4 strata.&#34; | SUPPORT | Evidence from PMID 4883040 supports this |
+| &#34;Articles published in open access format are less likely to be cited than traditional journals.&#34; | CONTRADICT | Evidence from PMID 27768226 shows the opposite |
+
+### Data Quality
+- All 100 evaluation claims have expert-verified evidence annotations
+- No missing data or parsing errors across 300 API calls
+- Balanced evaluation set: 50 CONTRADICT, 50 SUPPORT
+
+### Preprocessing Steps
+1. Loaded SciFact dev claims (300 total) with evidence annotations
+2. Filtered to claims with evidence (188 claims)
+3. Stratified sampling: 50 CONTRADICT + 50 SUPPORT claims
+4. For evidence-grounded agent: retrieved cited abstracts from the corpus
+
+### Train/Val/Test Splits
+- Used SciFact dev set exclusively (no training required — zero-shot LLM evaluation)
+- 100-claim balanced evaluation set (seed=42 for reproducibility)
+
+## 4. Experiment Description
+
+### Methodology
+
+#### High-Level Approach
+We designed three agent strategies of increasing sophistication for counter-example detection and generation, all powered by GPT-4.1:
+
+1. **Naive Agent**: Direct prompting — asks the LLM to rate contradiction likelihood (0-1) and generate counter-examples without any structured framework.
+
+2. **Structured Agent**: Uses CheckList-inspired falsification dimensions (boundary conditions, domain transfer, methodological sensitivity, population generalizability, temporal validity, confounding factors) to systematically probe the claim across six categories.
+
+3. **Evidence-Grounded Agent**: Given the claim plus relevant abstracts from the corpus, identifies specific contradicting evidence and generates counter-examples grounded in actual literature.
+
+#### Why This Method?
+- **Naive agent** serves as the minimal baseline — what can raw LLM knowledge achieve?
+- **Structured agent** tests whether systematic frameworks (per CheckList, POPPER) improve over unstructured reasoning.
+- **Evidence-grounded agent** tests whether access to relevant literature enables finding genuine counter-examples, as a real counter-example machine would operate.
+
+### Implementation Details
+
+#### Tools and Libraries
+- Python 3.12.8
+- OpenAI API (GPT-4.1, temperature=0.3)
+- scikit-learn 1.7.0 (metrics)
+- scipy 1.17.1 (statistical tests)
+- matplotlib 3.10.3, seaborn 0.13.2 (visualization)
+- numpy 2.3.0
+
+#### Hyperparameters
+
+| Parameter | Value | Selection Method |
+|-----------|-------|------------------|
+| Model | GPT-4.1 | State-of-the-art reasoning |
+| Temperature | 0.3 | Low for reproducibility |
+| Max tokens | 1500-2000 | Sufficient for structured output |
+| Classification threshold | 0.5 | Standard binary threshold |
+| Random seed | 42 | Convention |
+| Bootstrap samples | 1000 | Standard for CI estimation |
+
+#### Experimental Protocol
+
+**Reproducibility Information**:
+- Single run per strategy (deterministic at temperature=0.3)
+- Random seed: 42
+- Hardware: 4x NVIDIA RTX A6000 (not used — CPU-only API calls)
+- Execution time: ~7 min (naive), ~17 min (structured), ~10 min (evidence-grounded)
+
+**Evaluation Metrics**:
+- **AUROC**: Threshold-independent discrimination ability
+- **F1/Precision/Recall**: At threshold=0.5
+- **Quality scores**: LLM-judged relevance, specificity, validity (0-10 scale)
+- **Diversity**: Counter-example category distribution
+
+### Raw Results
+
+#### Classification Metrics
+
+| Strategy | AUROC [95% CI] | Accuracy | F1 | Precision | Recall | Avg Time |
+|----------|----------------|----------|-----|-----------|--------|----------|
+| Naive Agent | 0.839 [0.755, 0.914] | 0.620 | 0.725 | 0.568 | 1.000 | 4.5s |
+| Structured Agent | 0.825 [0.738, 0.900] | 0.690 | 0.760 | 0.620 | 0.980 | 10.1s |
+| **Evidence-Grounded** | **0.935 [0.880, 0.978]** | **0.900** | **0.904** | **0.870** | **0.940** | 6.2s |
+| Random baseline | 0.500 | 0.500 | — | — | — | — |
+
+#### Mean Contradiction Scores by Ground Truth
+
+| Strategy | CONTRADICT claims | SUPPORT claims | Score Gap |
+|----------|------------------|----------------|-----------|
+| Naive | 0.860 | 0.629 | 0.231 |
+| Structured | 0.692 | 0.515 | 0.177 |
+| **Evidence-Grounded** | **0.942** | **0.132** | **0.810** |
+
+#### Counter-Example Quality (LLM-judged, 0-10 scale, n=25 per strategy)
+
+| Strategy | Relevance | Specificity | Validity | Avg Quality |
+|----------|-----------|-------------|----------|-------------|
+| Naive | 9.7 ± 0.5 | 8.7 ± 0.6 | 9.2 ± 0.6 | 9.2 ± 0.5 |
+| Structured | 9.1 ± 0.7 | 8.2 ± 0.8 | 9.2 ± 0.5 | 8.8 ± 0.6 |
+| Evidence-Grounded | 9.0 ± 1.3 | 8.1 ± 1.1 | 9.0 ± 0.8 | 8.7 ± 1.0 |
+
+#### Counter-Example Diversity
+
+| Strategy | Avg CEs/claim | Total CEs | Unique Categories |
+|----------|---------------|-----------|-------------------|
+| Naive | 2.9 | 285 | 5 |
+| **Structured** | **5.5** | **550** | **6** |
+| Evidence-Grounded | 3.9 | 389 | 6 |
+
+#### Visualizations
+
+- ROC curves: `results/plots/roc_curves.png`
+- Score distributions: `results/plots/score_distributions.png`
+- Quality comparison: `results/plots/quality_comparison.png`
+- Metrics summary: `results/plots/metrics_summary.png`
+- Category diversity: `results/plots/diversity.png`
+
+#### Output Locations
+- Raw results: `results/naive_results.json`, `results/structured_results.json`, `results/evidence_grounded_results.json`
+- Quality evaluations: `results/*_quality.json`
+- Analysis summary: `results/analysis_summary.json`
+- Configuration: `results/config.json`
+
+## 5. Result Analysis
+
+### Key Findings
+
+1. **Counter-example detection is feasible**: All three agent strategies significantly outperform random chance (AUROC=0.500), with AUROCs ranging from 0.825 to 0.935. **H1 is strongly supported.**
+
+2. **Evidence grounding is the critical factor**: The evidence-grounded agent (AUROC=0.935) dramatically outperforms both ungrounded strategies. The score gap between CONTRADICT and SUPPORT claims is 0.810 for the evidence-grounded agent vs 0.231 (naive) and 0.177 (structured). **H3 is strongly supported.**
+
+3. **Structured falsification does NOT outperform naive prompting for classification**: The structured agent (AUROC=0.825) actually performs slightly worse than the naive agent (AUROC=0.839) for identifying contradicted claims. **H2 is NOT supported for classification accuracy.** However, the structured agent generates nearly 2x more counter-examples (5.5 vs 2.9 per claim) with more diverse categories (6 vs 5).
+
+4. **All strategies generate high-quality counter-examples**: Quality scores are uniformly high (8.7-9.2/10 average), suggesting GPT-4.1 can generate relevant, specific, and valid counter-examples regardless of prompting strategy.
+
+5. **The naive and structured agents are over-eager**: Both ungrounded strategies assign high contradiction scores even to SUPPORT claims (mean 0.63 and 0.52), leading to many false positives. The evidence-grounded agent is much more calibrated (SUPPORT mean = 0.13).
+
+### Hypothesis Testing Results
+
+| Hypothesis | Result | Evidence |
+|------------|--------|----------|
+| **H1**: Agent can distinguish CONTRADICT from SUPPORT | **SUPPORTED** | All AUROC &gt; 0.82, well above 0.5 random baseline (p &lt; 0.001) |
+| **H2**: Structured &gt; Naive for classification | **NOT SUPPORTED** | Structured AUROC (0.825) ≤ Naive AUROC (0.839); paired t-test p &lt; 0.001 but in wrong direction |
+| **H3**: Evidence-grounded &gt; Ungrounded | **STRONGLY SUPPORTED** | AUROC 0.935 vs 0.839/0.825; McNemar&#39;s p &lt; 0.001 |
+
+**Statistical significance**: Paired t-test between naive and evidence-grounded: t=5.26, p&lt;0.001. McNemar&#39;s test between structured and evidence-grounded: χ²=18.58, p&lt;0.001. All comparisons with Bonferroni correction remain significant at α=0.05.
+
+### Error Analysis
+
+**Evidence-Grounded Agent Errors** (10 total errors):
+- **False Positives (7/50 SUPPORT claims)**: The agent sometimes finds legitimate-sounding contradictions in abstracts that actually support the claim. Example: &#34;CHEK2 is not associated with breast cancer&#34; — the agent correctly identified evidence about CHEK2 association with breast cancer, but the claim itself is a negative claim that the evidence contradicts (the agent was actually correct in finding contradiction, but this exposes nuance in how negation interacts with evidence).
+- **False Negatives (3/50 CONTRADICT claims)**: Missed when the abstract doesn&#39;t directly state the contradiction in clear terms. Example: &#34;Non-invasive ventilation use should be decreased if there is inadequate response&#34; — the abstract discusses the topic but doesn&#39;t directly contradict the specific phrasing.
+
+**Naive/Structured Agent Errors**: Dominated by false positives — these agents tend to assume most claims can be challenged, assigning high contradiction scores even to well-supported claims. This is a fundamental calibration issue with ungrounded LLM reasoning.
+
+### Surprises and Insights
+
+1. **Structured prompting hurt classification accuracy** — counterintuitively, asking the model to evaluate across 6 dimensions led to more moderate (less decisive) scores, reducing the gap between CONTRADICT and SUPPORT claims. The structured agent averages 0.515 for SUPPORT claims vs the naive agent&#39;s 0.629, but only 0.692 for CONTRADICT claims vs 0.860 — the reduction was worse on the CONTRADICT side.
+
+2. **Quality scores are high even for wrong predictions** — the LLM generates plausible-sounding counter-examples for claims that are actually well-supported. This highlights the difference between generating *possible* counter-examples and finding *actual* counter-evidence.
+
+3. **Evidence grounding provides massive calibration improvement** — the score gap jumps from ~0.2 to 0.81 when the agent has access to actual literature. This strongly suggests a real counter-example machine should be retrieval-augmented.
+
+### Limitations
+
+1. **Single domain**: SciFact is biomedical only. Results may not generalize to CS, physics, or social sciences.
+2. **Single model**: Only tested GPT-4.1. Different LLMs may show different patterns.
+3. **LLM-as-judge bias**: Quality evaluation used another LLM call, which may be systematically biased toward rating LLM outputs favorably.
+4. **Gold-standard abstracts provided**: The evidence-grounded agent received the cited abstracts (which contain the evidence). A real system would need to retrieve relevant literature, adding a retrieval step that could introduce errors.
+5. **Small sample size**: 100 claims with 50/50 split. Larger samples would give tighter confidence intervals.
+6. **No human evaluation**: Counter-example quality was judged by LLM, not human experts.
+7. **Temperature 0.3**: Low temperature means we didn&#39;t measure variance across runs.
+
+## 6. Conclusions
+
+### Summary
+An LLM agent (GPT-4.1) can effectively identify scientific claims that have counter-evidence, achieving AUROC of 0.935 when grounded in relevant literature. The key finding is that **evidence grounding is far more important than prompting strategy** — the difference between having access to relevant abstracts vs. not dwarfs the difference between naive and structured prompting approaches. All strategies generate high-quality counter-examples (8.7-9.2/10), but ungrounded agents are poorly calibrated, flagging many supported claims as contradicted.
+
+### Implications
+- **Practical**: A counter-example machine is feasible but must be retrieval-augmented. A pure reasoning approach (no evidence access) produces too many false positives.
+- **Theoretical**: LLMs have strong scientific reasoning capabilities for counter-example generation, but their parametric knowledge alone is insufficient for reliable detection. The gap between &#34;can generate plausible counter-arguments&#34; and &#34;can find actual counter-evidence&#34; is substantial.
+- **For peer review**: Such a system could assist reviewers by retrieving and highlighting potentially contradicting literature for paper claims.
+
+### Confidence in Findings
+- **High confidence**: Evidence-grounded agent outperforms ungrounded approaches. This is statistically significant and the effect size is large.
+- **Moderate confidence**: Counter-example quality is high across all strategies (but evaluated by LLM, not humans).
+- **Lower confidence**: Generalization beyond biomedical domain, and performance with imperfect retrieval.
+
+## 7. Next Steps
+
+### Immediate Follow-ups
+1. **Add retrieval component**: Replace gold-standard abstracts with a retrieval system (BM25 + reranker) to test end-to-end performance.
+2. **Multi-model comparison**: Test Claude Sonnet 4.5, Gemini 2.5 Pro to assess model robustness.
+3. **Human evaluation**: Have domain experts rate counter-example quality and validity.
+
+### Alternative Approaches
+- **Multi-turn agent**: Allow the agent to iteratively refine counter-examples based on self-critique.
+- **Code-execution agent**: Following POPPER, let the agent write and execute code to test claims computationally.
+- **Cross-paper verification**: Use the agent to check claims across multiple papers, not just within a single abstract.
+
+### Broader Extensions
+- Test on DiscoveryBench (multi-domain) to assess cross-domain generalizability.
+- Apply to ML papers specifically — testing whether reported accuracy claims hold on different distributions.
+- Integrate into a peer review assistance tool.
+- Apply to claims from AI Scientist-generated papers as automated quality control.
+
+### Open Questions
+- Does structured prompting help in domains with more complex reasoning (e.g., ML methodology)?
+- Can the agent distinguish genuine counter-examples from adversarial but invalid objections?
+- What is the minimum amount of evidence needed for reliable detection?
+- How does performance scale with the number of candidate abstracts provided?
+
+## References
+
+1. Wadden et al. (2020). &#34;Fact or Fiction: Verifying Scientific Claims.&#34; EMNLP.
+2. Huang et al. (2025). &#34;POPPER: Automated Hypothesis Validation with Agentic Sequential Falsifications.&#34;
+3. Ribeiro et al. (2020). &#34;Beyond Accuracy: Behavioral Testing of NLP Models with CheckList.&#34; ACL.
+4. Nie et al. (2020). &#34;Adversarial NLI: A New Benchmark for Natural Language Understanding.&#34;
+5. Belinkov (2021). &#34;Probing Classifiers: Promises, Shortcomings, and Advances.&#34;
+6. Kumar et al. (2022). &#34;Probing Classifiers are Unreliable for Concept Removal and Detection.&#34;
+7. Kapoor &amp; Narayanan (2023). &#34;Leakage and the Reproducibility Crisis in ML-based Science.&#34;
+8. Lu et al. (2024). &#34;The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery.&#34;
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Plan: The Counter Example Machine
+
+## Motivation &amp; Novelty Assessment
+
+### Why This Research Matters
+Published research papers often present results on specific benchmarks and domains, but fail to report conditions where their techniques break down. An automated &#34;Counter Example Machine&#34; — an agent that systematically finds cases where paper claims don&#39;t hold — would serve as a scientific quality control tool. This is practically important: Kapoor &amp; Narayanan (2023) found data leakage in 294 papers across 17 fields, and the AI Scientist has a 42% experiment failure rate.
+
+### Gap in Existing Work
+Per the literature review: POPPER validates hypotheses via sequential falsification but doesn&#39;t specifically generate adversarial counter-examples. CheckList provides systematic testing methodology but targets NLP models, not paper claims. No existing system combines claim extraction + structured counter-example generation + evidence-grounded verification for research papers.
+
+### Our Novel Contribution
+We build and evaluate an LLM-based agent that takes a scientific claim and generates structured counter-examples — identifying boundary conditions, domain limitations, and contradicting evidence. We compare multiple agent strategies (naive prompting, structured falsification inspired by CheckList, and evidence-grounded search) using SciFact as ground truth.
+
+### Experiment Justification
+- **Experiment 1 (Claim-level classification)**: Can the agent distinguish claims that have counter-evidence from those that don&#39;t? This tests the basic feasibility of automated counter-example detection.
+- **Experiment 2 (Counter-example generation quality)**: For claims with known contradictions, how good are the generated counter-examples? This measures the agent&#39;s reasoning quality.
+- **Experiment 3 (Strategy comparison)**: Does structured falsification (CheckList-style categories) outperform naive prompting? This tests whether systematic strategies help.
+- **Experiment 4 (Evidence retrieval)**: When given a corpus, can the agent find the actual contradicting evidence? This tests grounded counter-example generation.
+
+## Research Question
+Can an LLM agent systematically find counter-examples to scientific claims, and does structured falsification methodology improve over naive prompting?
+
+## Hypothesis Decomposition
+1. **H1**: An LLM agent can distinguish claims with counter-evidence from those without, above chance level.
+2. **H2**: Structured counter-example generation (using test categories: boundary conditions, domain transfer, negation, scale effects) produces higher-quality counter-examples than naive prompting.
+3. **H3**: Evidence-grounded generation (agent retrieves from corpus) finds genuine counter-examples more reliably than generation without evidence access.
+
+## Proposed Methodology
+
+### Approach
+Use SciFact dataset which has claims labeled SUPPORT/CONTRADICT with evidence sentences. Test three agent strategies using a real LLM (GPT-4.1 via OpenAI API):
+
+1. **Naive Agent**: Direct prompt asking &#34;generate counter-examples for this claim&#34;
+2. **Structured Agent**: Uses CheckList-inspired categories to systematically probe for counter-examples across dimensions (boundary conditions, domain specificity, temporal validity, population generalizability, methodological sensitivity)
+3. **Evidence-Grounded Agent**: Given relevant abstracts, must identify contradicting evidence and explain why
+
+### Baselines
+- Random baseline (random classification of claims)
+- Majority class baseline
+- Direct LLM prompting without agent structure
+
+### Evaluation Metrics
+- **Binary classification**: AUROC, F1, precision, recall for identifying claims with counter-evidence
+- **Counter-example quality**: LLM-judged relevance, specificity, and validity (using a separate evaluator model)
+- **Evidence retrieval**: Precision@k for finding correct contradicting sentences
+- **Diversity**: Number of distinct counter-example categories generated
+
+### Statistical Analysis Plan
+- Bootstrap confidence intervals (n=1000) for all metrics
+- McNemar&#39;s test for pairwise strategy comparison
+- Cohen&#39;s kappa for inter-rater agreement on quality judgments
+
+## Expected Outcomes
+- H1: Expect AUROC &gt; 0.65 for claim-level classification (above 0.5 random baseline)
+- H2: Expect structured agent to produce 20%+ more specific counter-examples
+- H3: Expect evidence-grounded agent to achieve highest precision
+
+## Timeline and Milestones
+1. Data preparation and agent implementation: 60 min
+2. Run experiments: 60 min
+3. Analysis and visualization: 30 min
+4. Documentation: 30 min
+
+## Potential Challenges
+- API rate limits → implement retry with backoff
+- LLM may hallucinate counter-evidence → evaluate with ground truth
+- SciFact domain (biomedical) may not generalize → acknowledge as limitation
+
+## Success Criteria
+- All three agent strategies implemented and evaluated
+- Statistical comparison with confidence intervals
+- Clear evidence for or against each hypothesis
+- Comprehensive error analysis with examples
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review: The Counter Example Machine
+
+## Research Area Overview
+
+The Counter Example Machine sits at the intersection of several active research areas: (1) automated hypothesis validation/falsification, (2) adversarial testing and robustness evaluation, (3) probing classifier limitations, and (4) reproducibility in ML-based science. The core idea is to build an agent that systematically finds counter-examples to fixed hypotheses in research papers — identifying cases where probes are inaccurate, domains where proposed techniques fail but are not reported, or claims that do not hold under different conditions.
+
+## Key Papers
+
+### 1. POPPER: Automated Hypothesis Validation with Agentic Sequential Falsifications (Huang et al., 2025)
+
+**Most directly relevant work.** POPPER is an agentic framework that validates free-form hypotheses using LLM agents that design and execute falsification experiments.
+
+- **Methodology**: Two LLM agents — an Experiment Design Agent that proposes testable sub-hypotheses and an Experiment Execution Agent that implements experiments via Python code. Uses e-values (not p-values) for sequential evidence aggregation with strict Type-I error control.
+- **Datasets Used**: TargetVal (biology, ~85M records from GTEx, GWAS, BioGrid), DiscoveryBench (6 domains: sociology, biology, humanities, economics, engineering, meta-science)
+- **Key Results**: Controls Type-I error at α=0.1 across all domains. Power of 0.638 on DiscoveryBench, 0.580 on TargetVal-IL2, 0.591 on TargetVal-IFNG. Matches human expert performance while being 9.7x faster.
+- **Failure Modes**: Misinterpreted p-values (35.9%), ineffective experiment design (28.1%), implication breaks (17.2%), incorrect test implementation (8.6%)
+- **Code**: https://github.com/snap-stanford/POPPER
+- **Relevance**: POPPER validates hypotheses; a Counter Example Machine would specifically seek to *falsify* them by finding contexts where they fail. POPPER&#39;s architecture (design agent + execution agent + statistical aggregation) is directly adaptable.
+
+### 2. CheckList: Beyond Accuracy: Behavioral Testing of NLP Models (Ribeiro et al., 2020)
+
+- **Methodology**: Software-testing-inspired framework with three test types: Minimum Functionality Tests (MFT), Invariance Tests (INV), and Directional Expectation Tests (DIR). Tests are organized by linguistic capabilities.
+- **Key Results**: Identified critical failures in both commercial (Google, Microsoft, Amazon) and SOTA models. Users created 198 test cases per test vs 7.3 unaided. ACL 2020 Best Paper.
+- **Relevance**: Provides the *methodology* for systematic counter-example generation. The test type taxonomy (MFT/INV/DIR) maps directly to counter-example strategies for research claims.
+
+### 3. Adversarial NLI (Nie et al., 2020)
+
+- **Methodology**: Iterative human-and-model-in-the-loop adversarial data collection across 3 rounds of increasing difficulty.
+- **Datasets**: R1: 16.9K, R2: 45.5K, R3: 100.5K premise-hypothesis pairs
+- **Key Results**: Even SOTA models struggle on R3. The iterative adversarial approach is more effective than static benchmarks at finding model weaknesses.
+- **Relevance**: Demonstrates that counter-examples can be systematically generated to expose model failures. The adversarial loop (find failures → retrain → find harder failures) is a key pattern.
+
+### 4. Probing Classifiers: Promises, Shortcomings, and Advances (Belinkov, 2021)
+
+- **Key Issues Identified**: (a) High probe accuracy doesn&#39;t necessarily mean the model *uses* the property, (b) powerful probes can extract information from random representations, (c) need for control tasks and proper baselines.
+- **Relevance**: Probing classifiers are a prime target for counter-examples. A counter-example machine could test whether probe accuracy claims hold across different datasets, model variants, or with proper control conditions.
+
+### 5. Probing Classifiers are Unreliable for Concept Removal and Detection (Kumar et al., 2022)
+
+- **Key Finding**: Probing classifiers used as proxies for concept presence are fundamentally unreliable. Even with 100% probe accuracy, the probe may use non-concept features. Concept removal methods can be counter-productive.
+- **Relevance**: Direct evidence that probes fail in specific, systematic ways — exactly the kind of counter-example the system should find.
+
+### 6. Leakage and the Reproducibility Crisis in ML-based Science (Kapoor &amp; Narayanan, 2023)
+
+- **Key Finding**: Data leakage found in 294 papers across 17 fields. Taxonomy of 8 types of leakage. Case study: civil war prediction claims overturned when leakage is fixed.
+- **Relevance**: The counter-example machine&#39;s primary use case — finding cases where published ML results don&#39;t hold due to methodological issues like data leakage.
+
+### 7. The AI Scientist (Lu et al., 2024) and AI Scientist-v2 (2025)
+
+- **Key Limitations**: 42% of experiments failed due to coding errors. Poor novelty assessment. Limited hypothesis depth. Misclassified established concepts as novel.
+- **Relevance**: AI-generated scientific claims need verification. A counter-example machine would be a natural complement — verifying/falsifying claims produced by automated scientific discovery systems.
+
+### 8. Stress Testing and Robustness Papers
+
+Multiple papers demonstrate systematic approaches to finding where ML systems fail:
+- **Stumbling Blocks (Wang et al., 2024)**: Text detectors fail under adversarial attacks, with 35% average performance drop.
+- **Stress-Testing ML Pipelines (2025)**: Framework for injecting data quality issues to test ML pipeline robustness.
+- **Benchmarking is Broken (2025)**: Benchmark saturation leads to misleading SOTA claims; metrics become stale snapshots.
+
+## Common Methodologies
+
+| Method | Used In | Description |
+|--------|---------|-------------|
+| Sequential falsification | POPPER | Design experiments to refute hypotheses one at a time |
+| Behavioral testing (MFT/INV/DIR) | CheckList | Systematic test generation from templates |
+| Human-in-the-loop adversarial | ANLI | Humans write examples that fool models |
+| Statistical testing (e-values) | POPPER | Aggregate evidence with Type-I error control |
+| Automated code execution | POPPER, AI Scientist | LLM writes and runs experiments |
+| Data leakage detection | Kapoor &amp; Narayanan | Systematic audit of data handling in papers |
+
+## Standard Baselines
+
+- **CodeGen**: Direct code generation for hypothesis testing
+- **ReAct**: Iterative reasoning + action coding framework
+- **Self-Refine**: CodeGen with critic-based refinement
+- **Fisher&#39;s Combined Test**: Classical p-value aggregation (weaker than e-values)
+- **Human experts**: PhD-level domain scientists (POPPER matched their performance)
+
+## Evaluation Metrics
+
+- **Type-I Error Rate**: Probability of falsely validating a null hypothesis (target: ≤ α)
+- **Power**: Probability of correctly validating a true alternative hypothesis
+- **Precision/Recall/F1**: For claim verification tasks (SciFact, FEVER)
+- **Attack Success Rate**: For adversarial/stress testing approaches
+- **Test Coverage**: Number and diversity of test cases generated (CheckList)
+
+## Datasets in the Literature
+
+| Dataset | Papers Using It | Task |
+|---------|----------------|------|
+| TargetVal (IL2, IFNG) | POPPER | Gene-phenotype hypothesis validation |
+| DiscoveryBench | POPPER, others | Multi-domain hypothesis discovery |
+| SciFact | Claim verification papers | Scientific claim verification |
+| ANLI (R1-R3) | NLI research | Adversarial natural language inference |
+| FEVER | Fact checking research | Fact extraction and verification |
+
+## Gaps and Opportunities
+
+1. **No existing system focuses specifically on counter-example generation for research paper claims.** POPPER validates hypotheses; CheckList tests models; ANLI generates adversarial NLI examples. None specifically target finding counter-examples to published research claims.
+
+2. **Probing classifier failures are documented but not systematically exploited.** We know probes can be unreliable, but no automated system searches for specific domains/conditions where published probe results fail.
+
+3. **Reproducibility issues are identified post-hoc but rarely prevented.** Kapoor &amp; Narayanan found leakage in 294 papers, but detection was manual. Automating this would be transformative.
+
+4. **AI-generated scientific claims lack automated verification.** AI Scientist produces papers with 42% experiment failure rate and poor novelty assessment. A counter-example machine would provide automated quality control.
+
+5. **Cross-domain testing is rare.** Most papers evaluate on specific benchmarks. Finding that a technique fails on a different domain is a high-value counter-example type.
+
+## Recommendations for Experiment
+
+Based on the literature review:
+
+- **Primary datasets**: SciFact (scientific claim verification with evidence), DiscoveryBench (multi-domain hypothesis testing), ANLI (adversarial counter-example paradigm)
+- **Primary baseline**: POPPER framework (directly adaptable for counter-example generation)
+- **Recommended approach**: Combine POPPER&#39;s sequential falsification with CheckList&#39;s systematic test taxonomy. Use an LLM agent to:
+  1. Parse claims from research papers
+  2. Generate testable counter-hypotheses (where would this claim fail?)
+  3. Design and execute experiments to find counter-examples
+  4. Aggregate evidence with statistical rigor
+- **Recommended metrics**: Type-I error rate, power, counter-example discovery rate, diversity of counter-examples found
+- **Key consideration**: The system should find *genuine* counter-examples (where claims truly don&#39;t hold) rather than adversarial perturbations. This distinguishes it from standard adversarial ML.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete academic paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey main finding or contribution
+
+2. AUTHOR
+   - Use this exact author line in the \author{} block: Ari Holtzman and NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - Problem statement
+   - Approach
+   - Key results
+   - Significance
+
+4. INTRODUCTION
+   - Research problem and motivation
+   - Gap in existing work
+   - Our contribution (be specific)
+   - Paper organization
+
+5. RELATED WORK
+   - Organized by theme/approach
+   - Position our work relative to prior work
+   - Cite papers from literature review
+
+6. METHODOLOGY
+   - Clear description of approach
+   - Experimental setup
+   - Datasets used
+   - Evaluation metrics
+   - Baselines
+
+7. RESULTS
+   - Present results with tables and figures
+   - Statistical analysis
+   - Comparison to baselines
+   - Ablation studies (if applicable)
+
+8. DISCUSSION
+   - Interpretation of results
+   - Limitations
+   - Broader implications
+
+9. CONCLUSION
+   - Summary of contributions
+   - Key findings
+   - Future work
+
+10. REFERENCES
+   - BibTeX format
+   - All cited papers
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── related_work.tex  # Related work section
+│   ├── methodology.tex   # Methodology section
+│   ├── results.tex       # Results section
+│   ├── discussion.tex    # Discussion section
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+├── tables/               # Directory for complex standalone tables
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/tables paper_draft/appendix)
+2. Write main.tex using the EXACT preamble for NEURIPS:
+
+   \documentclass{article}
+   \usepackage[final]{neurips_2025}  % NEURIPS style (neurips_2025.sty is in paper_draft/)
+   \usepackage[hidelinks]{hyperref}  % REQUIRED: clickable links
+   \usepackage{booktabs}  % REQUIRED: professional tables
+   \usepackage{graphicx}
+   \usepackage{amsmath,amssymb}
+
+   % Import command files
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+   % Use this bibliography style:
+   \bibliographystyle{plainnat}
+
+   \author{Ari Holtzman and NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic tone throughout
+- All claims must be supported by data from the experiment report
+- Proper citations using \cite{} commands
+- Clear figures and tables with proper captions
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                          LAB WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these lab-specific conventions to match our paper style:
+
+1. LANGUAGE STYLE:
+   - Use active voice: "We propose", "We examine", "We focus on"
+   - Be direct and confident: "Our main question is...", "We hypothesize that..."
+   - State things clearly and simply - prefer plain language over jargon
+   - Use bold questions as paragraph organizers: {\bf what is X?}
+   - Include specific quantitative claims: "8.97% over baseline"
+   - Avoid fancy wording: "utilize" → "use", "facilitate" → "help"
+
+2. INTRODUCTION STRUCTURE:
+   - Engaging hook (get to the point quickly)
+   - Problem importance
+   - Gap identification
+   - Your approach with method figure reference
+   - Quantitative preview of results
+   - Contribution bullets (3-4 items, action verbs)
+
+3. CONTRIBUTION LISTS:
+   \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+       \item We propose...
+       \item We conduct...
+       \item We complement...
+   \end{itemize}
+
+4. MODULAR COMMANDS STRUCTURE:
+   Command templates are pre-copied to paper_draft/commands/:
+   - math.tex: Math notation macros
+   - general.tex: Formatting macros
+   - macros.tex: Project-specific term definitions (customize this for your paper)
+
+   In main.tex, include:
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+5. REFERENCE CONVENTIONS:
+   Use reference macros from math.tex:
+   - \figref{fig:name} for "figure 1" (lowercase, in-sentence)
+   - \Figref{fig:name} for "Figure 1" (capitalized, start of sentence)
+   - \secref{sec:name} for "section 2"
+
+6. TEXT FORMATTING:
+   - Use \para{Header text} for bold paragraph headers
+   - Define method/dataset names with \textsc and \xspace:
+     \newcommand{\methodname}{\textsc{MethodName}\xspace}
+
+7. TABLE FORMATTING:
+   - Use booktabs package (no vertical lines)
+   - Use \resizebox{\textwidth}{!}{...} for wide tables
+   - Use @{} to remove padding at table edges
+   - Use \cmidrule(lr){x-y} for sub-headers
+   - Use \textsc{} for dataset/method names in headers
+   - Bold best results with {\bf ...}
+
+8. FIGURE FORMATTING:
+   - Use 0.32\textwidth for 3-column subfigures
+   - Use 0.95\linewidth for full-width figures
+   - Use \input{figures/legend} for shared legends
+   - Write self-contained captions explaining key observations
+
+9. RESULTS PRESENTATION:
+   - Define \increase and \decrease for colored arrows (green up, red down)
+   - Bold best results in tables
+   - Report confidence intervals when available
+
+10. ALGORITHM STYLING:
+    - Use algpseudocode with [noend]
+    - Use \triangleright for comments
+
+11. HYPERLINKS (REQUIRED):
+    - Always use \usepackage[hidelinks]{hyperref} or with colored links
+    - All citations, section refs, figure refs, table refs must be clickable
+    - This is essential for reader navigation
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .claude/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Browse paper_examples/ for formatting and language patterns
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   LANGUAGE CHECK:
+   - [ ] Is the writing clear and jargon-free?
+   - [ ] Are claims specific with quantitative support?
+   - [ ] Is active voice used throughout?
+
+   FORMATTING CHECK:
+   - [ ] Does main.tex include \input{commands/math}, \input{commands/general}, \input{commands/macros}?
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Do tables use booktabs (no vertical lines)?
+   - [ ] Are best results bolded in tables?
+   - [ ] Are figures/tables properly captioned?
+
+   STRUCTURE CHECK:
+   - [ ] Does introduction follow: hook → importance → gap → approach → preview → contributions?
+   - [ ] Are contribution bullets specific with action verbs?
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.

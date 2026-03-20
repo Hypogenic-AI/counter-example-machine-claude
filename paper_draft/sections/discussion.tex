@@ -1,0 +1,72 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Evidence Grounding Is the Critical Factor}
+
+The dominant finding of this work is that access to relevant literature is far more important than prompting strategy for counter-example detection.
+The \evidencegrounded agent's \auroc of 0.935 represents a large effect over the \naive (0.839) and \structured (0.825) agents, and the score gap between contradicted and supported claims increases by a factor of 3.5--4.6$\times$ when evidence is provided.
+This result aligns with the broader RAG literature \citep{lewis2020rag}: grounding LLM reasoning in retrieved documents substantially improves factual accuracy.
+For the specific task of counter-example detection, the implication is clear---a practical system must be retrieval-augmented.
+
+\subsection{Why Structured Prompting Did Not Help Classification}
+
+Counterintuitively, the \structured agent performs slightly \emph{worse} than the \naive agent for classification (\auroc 0.825 vs.\ 0.839), despite generating nearly twice as many counter-examples.
+We identify two contributing factors.
+
+First, evaluating across six dimensions produces more moderate scores.
+The \structured agent averages 0.692 for CONTRADICT claims compared to the \naive agent's 0.860---the structured framework appears to dampen confidence on genuinely contradicted claims.
+Second, the \structured agent reduces scores on SUPPORT claims less effectively (0.515 vs.\ 0.629).
+The net effect is a \emph{smaller} score gap (0.177 vs.\ 0.231), hurting discrimination.
+
+However, structured prompting has a clear advantage in diversity: 5.5 counter-examples per claim covering 6 categories, compared to 2.9 across 5 categories for the \naive agent.
+For applications where the goal is to \emph{enumerate} potential failure modes rather than make a binary classification, structured prompting may be preferable.
+
+\subsection{The Gap Between Plausible and Genuine Counter-Examples}
+
+All three strategies produce high-quality counter-examples as judged by an LLM evaluator (8.7--9.2/10).
+Yet the \naive agent, which generates the highest-quality counter-examples (9.2), has the worst precision (0.568).
+This highlights a fundamental distinction: LLMs are skilled at generating \emph{plausible} counter-arguments for almost any claim, but this ability does not translate to identifying \emph{genuine} counter-evidence.
+
+This finding has implications for automated peer review.
+An LLM reviewer could easily generate convincing-sounding objections to any paper, but without grounding in the actual literature, these objections may be speculative rather than substantive.
+Systems that use LLMs for scientific critique should be evaluated not only on the quality of individual critiques but on their calibration---whether they raise more objections for genuinely flawed claims.
+
+\subsection{Limitations}
+
+\para{Single domain.}
+\scifact covers biomedical claims only.
+Performance may differ in computer science, physics, or social sciences, where claim structures and evidence patterns vary.
+
+\para{Single model.}
+We evaluate only \gptfour.
+Different LLMs may exhibit different patterns of over-eagerness or calibration.
+
+\para{Gold-standard retrieval.}
+The \evidencegrounded agent receives the cited abstracts that contain the expert-annotated evidence.
+A deployed system would need to retrieve relevant literature from a large corpus, introducing retrieval errors that could degrade performance.
+
+\para{LLM-as-judge bias.}
+Counter-example quality is evaluated by another \gptfour call, which may systematically rate LLM-generated outputs favorably.
+Human expert evaluation would provide a more reliable quality assessment.
+
+\para{Sample size.}
+Our evaluation uses 100 claims (50/50 split).
+While all key comparisons are statistically significant, larger samples would yield tighter confidence intervals and enable finer-grained analysis.
+
+\para{Run variance.}
+We use temperature 0.3 for reproducibility but do not measure variance across multiple runs.
+Higher temperatures might reveal sensitivity to stochastic variation.
+
+\subsection{Broader Implications}
+
+\para{Scientific quality control.}
+A retrieval-augmented \cemshort could serve as an automated first pass for peer reviewers, highlighting claims that may be contradicted by existing literature.
+This would not replace human review but could help reviewers focus their attention on the most potentially problematic claims.
+
+\para{Complement to AI-generated science.}
+As systems like the AI Scientist \citep{lu2024aiscientist} produce scientific papers automatically, automated quality control becomes essential.
+A counter-example machine could verify claims in AI-generated papers before they are submitted for review.
+
+\para{Retrieval as a calibration mechanism.}
+Our results suggest a general principle: LLMs reason more reliably when grounded in evidence, not because they reason better, but because evidence constrains the space of plausible outputs.
+For claims with no counter-evidence in the retrieved literature, the \evidencegrounded agent correctly assigns low contradiction scores---something the ungrounded agents cannot do.

@@ -1,0 +1,62 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Task Formulation}
+\label{sec:task}
+
+Given a scientific claim $c$ and optionally a set of retrieved abstracts $\gA = \{a_1, \ldots, a_k\}$, the task is to produce:
+(1)~a contradiction score $s(c) \in [0, 1]$ indicating the likelihood that $c$ has counter-evidence, and
+(2)~a set of counter-examples $\gE = \{e_1, \ldots, e_n\}$, where each $e_i$ describes a specific condition, domain, or finding that challenges the claim.
+We evaluate both the discrimination ability of $s(c)$ (\ie whether it separates contradicted from supported claims) and the quality of the generated counter-examples.
+
+\subsection{Agent Strategies}
+\label{sec:agents}
+
+We design three agent strategies of increasing sophistication, all powered by \gptfour with temperature 0.3.
+
+\para{\naive agent.}
+The \naive agent receives only the claim $c$ and is prompted to (1)~rate the likelihood of contradiction on a scale from 0 to 1, and (2)~generate counter-examples without any structured framework.
+This baseline tests what raw LLM parametric knowledge can achieve for counter-example detection.
+
+\para{\structured agent.}
+The \structured agent uses CheckList-inspired \citep{ribeiro2020checklist} falsification dimensions to systematically probe the claim.
+For each claim $c$, the agent evaluates six categories:
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item \textbf{Boundary conditions}: Does the claim hold at extreme values or edge cases?
+    \item \textbf{Domain transfer}: Does the claim generalize across different domains or contexts?
+    \item \textbf{Methodological sensitivity}: Is the claim robust to changes in experimental design?
+    \item \textbf{Population generalizability}: Does the claim hold across different populations or samples?
+    \item \textbf{Temporal validity}: Does the claim remain valid over time?
+    \item \textbf{Confounding factors}: Are there uncontrolled variables that could explain the claim?
+\end{enumerate}
+The agent generates counter-examples for each applicable category and produces a final contradiction score based on the aggregated assessment.
+
+\para{\evidencegrounded agent.}
+The \evidencegrounded agent receives the claim $c$ along with relevant abstracts $\gA$ retrieved from the \scifact corpus.
+It is prompted to (1)~identify specific sentences in $\gA$ that contradict or challenge $c$, (2)~explain the nature of the contradiction, and (3)~generate counter-examples grounded in the retrieved evidence.
+This strategy tests whether access to actual literature enables finding genuine counter-evidence rather than speculative objections.
+
+\subsection{Dataset}
+\label{sec:dataset}
+
+We use the \scifact dataset \citep{wadden2020scifact}, which contains 1,409 expert-written biomedical claims paired with 5,183 PubMed abstracts.
+Each claim has sentence-level evidence annotations indicating SUPPORT or CONTRADICT.
+From the development set of 300 claims, we filter to 188 claims with evidence annotations and perform stratified sampling (seed=42) to construct a balanced evaluation set of 100 claims: 50 with CONTRADICT labels and 50 with SUPPORT labels.
+For the \evidencegrounded agent, we provide the cited abstracts from the corpus that contain the annotated evidence.
+
+\subsection{Evaluation Metrics}
+\label{sec:metrics}
+
+\para{Classification metrics.}
+We evaluate the discrimination ability of each agent using \auroc, which is threshold-independent, along with accuracy, F1, precision, and recall at a threshold of 0.5.
+We compute 95\% bootstrap confidence intervals with 1,000 resamples for \auroc.
+
+\para{Counter-example quality.}
+We evaluate a random subset of 25 counter-examples per strategy using an LLM judge (a separate \gptfour call) that rates each counter-example on three dimensions from 0 to 10: \textbf{relevance} (how related the counter-example is to the original claim), \textbf{specificity} (how precise and concrete the counter-example is), and \textbf{validity} (how logically sound the counter-example is).
+
+\para{Diversity.}
+We measure the average number of counter-examples generated per claim and the number of unique counter-example categories covered, as a measure of reasoning breadth.
+
+\para{Statistical tests.}
+We use paired $t$-tests for comparing contradiction score distributions and McNemar's test for comparing binary classification decisions between agent pairs.
+All pairwise comparisons use Bonferroni correction at $\alpha = 0.05$.

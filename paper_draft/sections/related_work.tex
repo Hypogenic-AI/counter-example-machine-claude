@@ -1,0 +1,37 @@
+\section{Related Work}
+\label{sec:related}
+
+\para{Scientific claim verification.}
+The task of verifying scientific claims against evidence has received growing attention.
+\scifact \citep{wadden2020scifact} introduced a dataset of 1,409 expert-written biomedical claims paired with 5,183 PubMed abstracts, annotated at the sentence level for support or contradiction.
+FEVER \citep{thorne2018fever} provides a larger-scale fact verification benchmark, though it targets Wikipedia claims rather than scientific literature.
+These datasets evaluate whether a claim is supported or refuted, but do not require generating explanations of \emph{how} or \emph{why} a claim fails.
+Our work goes beyond binary classification by producing structured counter-examples that articulate specific failure modes.
+
+\para{Automated hypothesis validation and falsification.}
+POPPER \citep{huang2025popper} is the most directly relevant system: it uses LLM agents to validate free-form hypotheses through sequential falsification, employing e-values for statistical evidence aggregation.
+POPPER achieves power of 0.64 on DiscoveryBench while controlling Type-I error, matching human expert performance 9.7$\times$ faster.
+Unlike POPPER, which validates hypotheses by designing and executing computational experiments, our system targets a different task---finding \emph{existing} counter-evidence in the literature for a given claim.
+This retrieval-oriented approach is complementary: POPPER tests whether a hypothesis holds computationally, while \cemshort tests whether it is contradicted by published findings.
+
+\para{Behavioral testing and systematic probing.}
+CheckList \citep{ribeiro2020checklist} introduced a software-testing-inspired methodology for NLP models, organizing tests into Minimum Functionality Tests, Invariance Tests, and Directional Expectation Tests.
+This framework revealed critical failures in both commercial and state-of-the-art systems.
+Our \structured agent adapts CheckList's philosophy of systematic, category-based testing to the domain of scientific claims, probing across dimensions such as boundary conditions, domain transfer, and population generalizability.
+Adversarial NLI \citep{nie2020adversarial} demonstrated that iterative human-and-model-in-the-loop adversarial data collection effectively exposes model weaknesses, producing examples that are harder than static benchmarks.
+
+\para{Probing classifier reliability.}
+Research on probing classifiers highlights the fragility of scientific claims about neural representations.
+\citet{belinkov2021probing} surveyed promises and shortcomings of probing methods, noting that high probe accuracy does not necessarily mean the model uses the probed property.
+\citet{kumar2022probing} showed that probing classifiers are fundamentally unreliable for concept removal and detection---even 100\% probe accuracy may reflect non-concept features.
+These findings exemplify the kind of counter-evidence our system aims to surface automatically: published results that challenge the validity of a claim under different conditions.
+
+\para{Reproducibility and robustness in ML-based science.}
+\citet{kapoor2023leakage} documented data leakage in 294 papers across 17 fields, providing a taxonomy of eight leakage types.
+\citet{wang2024stumbling} showed that machine-generated text detectors suffer a 35\% average performance drop under adversarial attacks.
+The AI Scientist \citep{lu2024aiscientist} demonstrated automated paper generation but with a 42\% experiment failure rate and poor novelty assessment.
+These works motivate the need for automated quality control tools---a role that \cemshort is designed to fill by systematically retrieving and surfacing contradicting evidence.
+
+\para{Retrieval-augmented generation.}
+Our \evidencegrounded agent builds on the principle of retrieval-augmented generation (RAG) \citep{lewis2020rag}, which grounds LLM outputs in retrieved documents to reduce hallucination and improve factual accuracy.
+While RAG has been widely applied to question answering and knowledge-intensive tasks, we apply the retrieval-augmentation principle specifically to the task of counter-example detection, where grounding in actual literature proves essential for calibrated predictions.

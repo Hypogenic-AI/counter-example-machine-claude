@@ -1,0 +1,8 @@
+Research papers frequently present results on specific benchmarks while leaving unreported the conditions under which their techniques fail.
+We introduce the \cem (\cemshort), an LLM-based agent system that automatically detects counter-evidence for scientific claims.
+We design and compare three agent strategies of increasing sophistication: \naive prompting, \structured falsification using CheckList-inspired categories, and \evidencegrounded search that leverages retrieved literature.
+All three agents are powered by \gptfour and evaluated on 100 balanced claims from the \scifact dataset with expert-annotated SUPPORT and CONTRADICT labels.
+The \evidencegrounded agent achieves an \auroc of 0.935 (95\% CI: [0.880, 0.978]), correctly classifying 90\% of claims---substantially outperforming both the \naive agent (\auroc = 0.839) and the \structured agent (\auroc = 0.825).
+The key finding is that evidence grounding is far more important than prompting strategy: the score separation between contradicted and supported claims jumps from 0.2 for ungrounded agents to 0.81 when the agent has access to relevant abstracts.
+All strategies produce high-quality counter-examples (8.7--9.2 out of 10), but ungrounded agents are poorly calibrated, generating plausible-sounding objections even for well-supported claims.
+Our results demonstrate that automated counter-example detection is feasible and that retrieval augmentation is essential for reliable scientific claim verification.

@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "model": "gpt-4.1",
+  "n_eval_claims": 100,
+  "n_contradict": 50,
+  "n_support": 50,
+  "strategies": [
+    "naive",
+    "structured",
+    "evidence_grounded"
+  ],
+  "quality_sample_size": 25,
+  "timestamp": "2026-03-20T15:48:23.047998"
+}

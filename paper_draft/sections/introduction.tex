@@ -1,0 +1,39 @@
+\section{Introduction}
+\label{sec:intro}
+
+Scientific papers are evaluated on the claims they make, yet the claims themselves are rarely stress-tested against contradicting evidence in the existing literature.
+A paper may report strong results on a particular benchmark without disclosing---or even investigating---the conditions under which its techniques break down.
+\citet{kapoor2023leakage} found data leakage in 294 papers across 17 scientific fields, and \citet{lu2024aiscientist} report a 42\% experiment failure rate in AI-generated scientific papers.
+These findings point to a gap in the scientific workflow: we lack scalable tools for automatically probing whether a given claim has counter-evidence elsewhere in the literature.
+
+There is growing interest in using large language models (LLMs) for scientific reasoning tasks, from hypothesis generation to automated peer review.
+Systems like POPPER \citep{huang2025popper} validate hypotheses through agentic sequential falsification, and CheckList \citep{ribeiro2020checklist} provides systematic behavioral testing frameworks for NLP models.
+However, no existing system specifically targets the problem of \emph{counter-example detection}---finding cases where a scientific claim is contradicted by evidence in the published literature.
+This is a distinct task from fact verification \citep{wadden2020scifact, thorne2018fever}: rather than simply labeling a claim as true or false, a counter-example machine must identify \emph{why} and \emph{where} a claim fails.
+
+We introduce the \cem (\cemshort), an LLM-based agent system that takes a scientific claim as input and produces (1)~a contradiction score indicating the likelihood that the claim has counter-evidence, and (2)~specific counter-examples describing how and where the claim might not hold.
+We design three agent strategies of increasing sophistication:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item \textbf{\naive agent}: directly prompts the LLM to assess contradiction likelihood and generate counter-examples without any structured framework.
+    \item \textbf{\structured agent}: uses CheckList-inspired falsification dimensions (boundary conditions, domain transfer, methodological sensitivity, population generalizability, temporal validity, confounding factors) to probe the claim across six categories.
+    \item \textbf{\evidencegrounded agent}: retrieves relevant abstracts from the literature and identifies specific contradicting evidence grounded in actual publications.
+\end{itemize}
+
+We evaluate all three agents on 100 balanced claims from the \scifact dataset \citep{wadden2020scifact}, which provides expert-annotated SUPPORT and CONTRADICT labels with sentence-level evidence.
+The \evidencegrounded agent achieves an \auroc of 0.935, correctly classifying 90\% of claims---an absolute improvement of 21 percentage points over the best ungrounded approach.
+The score gap between contradicted and supported claims is 0.81 for the \evidencegrounded agent, compared to just 0.23 and 0.18 for the \naive and \structured agents respectively.
+All differences are statistically significant ($p < 0.001$, McNemar's test with Bonferroni correction).
+
+Our contributions are:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item We propose the \cemshort, an LLM agent system for automated counter-example detection and generation for scientific claims.
+    \item We conduct a controlled comparison of three agent strategies---\naive, \structured, and \evidencegrounded---showing that evidence grounding is the dominant factor in detection accuracy (\auroc 0.935 vs.\ 0.839 and 0.825).
+    \item We demonstrate that while LLMs generate high-quality counter-examples regardless of prompting strategy (8.7--9.2/10), ungrounded agents are poorly calibrated, highlighting the gap between generating plausible objections and finding genuine counter-evidence.
+    \item We provide an error analysis revealing that structured falsification, despite producing more diverse counter-examples, does not improve classification over naive prompting---a counterintuitive finding with implications for agent design.
+\end{itemize}
+
+The remainder of this paper is organized as follows.
+\Secref{sec:related} reviews related work on scientific claim verification and LLM-based falsification.
+\Secref{sec:method} describes our three agent strategies and experimental setup.
+\Secref{sec:results} presents our main results and analysis.
+\Secref{sec:discussion} discusses implications and limitations, and \secref{sec:conclusion} concludes.

@@ -1,0 +1,213 @@
+{
+  "classification_metrics": {
+    "naive": {
+      "auroc": 0.8393999999999999,
+      "accuracy": 0.62,
+      "f1": 0.7246376811594203,
+      "precision": 0.5681818181818182,
+      "recall": 1.0,
+      "n_total": 100,
+      "n_errors": 0,
+      "avg_time": 4.482119379043579,
+      "confusion_matrix": [
+        [
+          12,
+          38
+        ],
+        [
+          0,
+          50
+        ]
+      ],
+      "auroc_ci": [
+        0.7550902305366591,
+        0.9135183226505202
+      ]
+    },
+    "structured": {
+      "auroc": 0.8254,
+      "accuracy": 0.69,
+      "f1": 0.7596899224806202,
+      "precision": 0.620253164556962,
+      "recall": 0.98,
+      "n_total": 100,
+      "n_errors": 0,
+      "avg_time": 10.08491996049881,
+      "confusion_matrix": [
+        [
+          20,
+          30
+        ],
+        [
+          1,
+          49
+        ]
+      ],
+      "auroc_ci": [
+        0.7380249751003827,
+        0.8998020238618065
+      ]
+    },
+    "evidence_grounded": {
+      "auroc": 0.935,
+      "accuracy": 0.9,
+      "f1": 0.9038461538461539,
+      "precision": 0.8703703703703703,
+      "recall": 0.94,
+      "n_total": 100,
+      "n_errors": 0,
+      "avg_time": 6.226270475387573,
+      "confusion_matrix": [
+        [
+          43,
+          7
+        ],
+        [
+          3,
+          47
+        ]
+      ],
+      "auroc_ci": [
+        0.8799538635562384,
+        0.9781925701315008
+      ]
+    }
+  },
+  "quality_metrics": {
+    "naive": {
+      "relevance": {
+        "mean": 9.68,
+        "std": 0.46647615158762407
+      },
+      "specificity": {
+        "mean": 8.72,
+        "std": 0.6013318551349164
+      },
+      "validity": {
+        "mean": 9.24,
+        "std": 0.6499230723708769
+      },
+      "avg_quality": {
+        "mean": 9.213333333333333,
+        "std": 0.4509742540076736
+      },
+      "n_evaluated": 25
+    },
+    "structured": {
+      "relevance": {
+        "mean": 9.12,
+        "std": 0.7110555533852472
+      },
+      "specificity": {
+        "mean": 8.24,
+        "std": 0.7631513611335565
+      },
+      "validity": {
+        "mean": 9.16,
+        "std": 0.463033476111609
+      },
+      "avg_quality": {
+        "mean": 8.84,
+        "std": 0.5666274496233542
+      },
+      "n_evaluated": 25
+    },
+    "evidence_grounded": {
+      "relevance": {
+        "mean": 9.0,
+        "std": 1.2649110640673518
+      },
+      "specificity": {
+        "mean": 8.12,
+        "std": 1.1426285485668561
+      },
+      "validity": {
+        "mean": 8.96,
+        "std": 0.7735631842325486
+      },
+      "avg_quality": {
+        "mean": 8.693333333333333,
+        "std": 0.9748846085563152
+      },
+      "n_evaluated": 25
+    }
+  },
+  "diversity_metrics": {
+    "naive": {
+      "avg_counter_examples": 2.85,
+      "total_counter_examples": 285,
+      "unique_categories": 5,
+      "category_distribution": {
+        "domain": 99,
+        "population": 71,
+        "method": 70,
+        "boundary": 28,
+        "temporal": 17
+      }
+    },
+    "structured": {
+      "avg_counter_examples": 5.5,
+      "total_counter_examples": 550,
+      "unique_categories": 6,
+      "category_distribution": {
+        "domain_transfer": 107,
+        "confounding": 101,
+        "methodology": 94,
+        "boundary": 93,
+        "population": 86,
+        "temporal": 69
+      }
+    },
+    "evidence_grounded": {
+      "avg_counter_examples": 3.89,
+      "total_counter_examples": 389,
+      "unique_categories": 6,
+      "category_distribution": {
+        "domain": 93,
+        "population": 72,
+        "temporal": 68,
+        "method": 64,
+        "confounding": 53,
+        "boundary": 39
+      }
+    }
+  },
+  "statistical_comparisons": {
+    "naive_vs_structured": {
+      "paired_t": {
+        "t_stat": 12.3620730177267,
+        "p_value": 8.6824212975042e-22
+      },
+      "mcnemar": {
+        "stat": 5.818181818181818,
+        "p_value": 0.01586133273977297,
+        "n01": 1,
+        "n10": 10
+      }
+    },
+    "naive_vs_evidence_grounded": {
+      "paired_t": {
+        "t_stat": 5.257352645477168,
+        "p_value": 8.433686341962152e-07
+      },
+      "mcnemar": {
+        "stat": 32.029411764705884,
+        "p_value": 1.5185595558797615e-08,
+        "n01": 0,
+        "n10": 34
+      }
+    },
+    "structured_vs_evidence_grounded": {
+      "paired_t": {
+        "t_stat": 1.6085021262104553,
+        "p_value": 0.11090976968337045
+      },
+      "mcnemar": {
+        "stat": 18.580645161290324,
+        "p_value": 1.6286575766466527e-05,
+        "n01": 3,
+        "n10": 28
+      }
+    }
+  }
+}

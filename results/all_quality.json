@@ -1,0 +1,683 @@
+{
+  "naive": [
+    {
+      "claim_id": 1137,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 921,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 847,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 129,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 808,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 2,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 279,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 993,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 10,
+      "validity": 10,
+      "avg_quality": 10.0
+    },
+    {
+      "claim_id": 1232,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 48,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 533,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 8,
+      "avg_quality": 8.333333333333334
+    },
+    {
+      "claim_id": 971,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 2,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 8,
+      "avg_quality": 8.333333333333334
+    },
+    {
+      "claim_id": 1144,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1225,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 100,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 2,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 8,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 1180,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 1088,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 1020,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 674,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 10,
+      "validity": 10,
+      "avg_quality": 10.0
+    },
+    {
+      "claim_id": 528,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 1320,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 2,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 960,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1266,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 718,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 380,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 641,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.333333333333334
+    }
+  ],
+  "structured": [
+    {
+      "claim_id": 1137,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 921,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 847,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 7,
+      "validity": 9,
+      "avg_quality": 8.333333333333334
+    },
+    {
+      "claim_id": 129,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 808,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 4,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 279,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 993,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1232,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 48,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 7,
+      "specificity": 6,
+      "validity": 9,
+      "avg_quality": 7.333333333333333
+    },
+    {
+      "claim_id": 533,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 5,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 971,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 8,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.333333333333334
+    },
+    {
+      "claim_id": 1144,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1225,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 100,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1180,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 5,
+      "relevance": 9,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 1088,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 1020,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 674,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 528,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1320,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 4,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 960,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1266,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 8,
+      "specificity": 7,
+      "validity": 8,
+      "avg_quality": 7.666666666666667
+    },
+    {
+      "claim_id": 718,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 380,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 641,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 6,
+      "relevance": 9,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.0
+    }
+  ],
+  "evidence_grounded": [
+    {
+      "claim_id": 1137,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 4,
+      "relevance": 7,
+      "specificity": 5,
+      "validity": 8,
+      "avg_quality": 6.666666666666667
+    },
+    {
+      "claim_id": 921,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 5,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 847,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 4,
+      "relevance": 8,
+      "specificity": 6,
+      "validity": 9,
+      "avg_quality": 7.666666666666667
+    },
+    {
+      "claim_id": 129,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 4,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 808,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 6,
+      "specificity": 7,
+      "validity": 7,
+      "avg_quality": 6.666666666666667
+    },
+    {
+      "claim_id": 279,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 7,
+      "validity": 9,
+      "avg_quality": 8.333333333333334
+    },
+    {
+      "claim_id": 993,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 7,
+      "specificity": 6,
+      "validity": 7,
+      "avg_quality": 6.666666666666667
+    },
+    {
+      "claim_id": 1232,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 5,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 48,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 533,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 4,
+      "relevance": 8,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 971,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 4,
+      "relevance": 9,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 1144,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 4,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 1225,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 5,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 100,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 9.0
+    },
+    {
+      "claim_id": 1180,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 1088,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 1020,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 3,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 674,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 4,
+      "relevance": 6,
+      "specificity": 7,
+      "validity": 8,
+      "avg_quality": 7.0
+    },
+    {
+      "claim_id": 528,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 5,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 1320,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 4,
+      "relevance": 9,
+      "specificity": 8,
+      "validity": 9,
+      "avg_quality": 8.666666666666666
+    },
+    {
+      "claim_id": 960,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 5,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 1266,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 5,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 9,
+      "avg_quality": 9.333333333333334
+    },
+    {
+      "claim_id": 718,
+      "ground_truth": "CONTRADICT",
+      "num_counter_examples": 3,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 380,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 4,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    },
+    {
+      "claim_id": 641,
+      "ground_truth": "SUPPORT",
+      "num_counter_examples": 4,
+      "relevance": 10,
+      "specificity": 9,
+      "validity": 10,
+      "avg_quality": 9.666666666666666
+    }
+  ]
+}

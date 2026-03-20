@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "stages": {
+    "resource_finder": {
+      "success": true,
+      "completion_marker": "/workspaces/counter-example-machine-claude/.resource_finder_complete",
+      "outputs": {
+        "literature_review": "/workspaces/counter-example-machine-claude/literature_review.md",
+        "resources_catalog": "/workspaces/counter-example-machine-claude/resources.md",
+        "papers_dir": "/workspaces/counter-example-machine-claude/papers",
+        "datasets_dir": "/workspaces/counter-example-machine-claude/datasets",
+        "code_dir": "/workspaces/counter-example-machine-claude/code"
+      },
+      "log_file": "/workspaces/counter-example-machine-claude/logs/resource_finder_claude.log",
+      "transcript_file": "/workspaces/counter-example-machine-claude/logs/resource_finder_claude_transcript.jsonl",
+      "elapsed_time": 999.015545129776
+    },
+    "experiment_runner": {
+      "success": true,
+      "return_code": 0,
+      "elapsed_time": 2668.1640055179596,
+      "log_file": "/workspaces/counter-example-machine-claude/logs/execution_claude.log",
+      "transcript_file": "/workspaces/counter-example-machine-claude/logs/execution_claude_transcript.jsonl"
+    }
+  },
+  "work_dir": "/workspaces/counter-example-machine-claude"
+}

@@ -1,0 +1,10 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced the \cem, an LLM agent system for automated detection and generation of counter-examples to scientific claims.
+Comparing three agent strategies on 100 balanced \scifact claims, we find that evidence grounding is the dominant factor in detection accuracy: the \evidencegrounded agent achieves an \auroc of 0.935, compared to 0.839 and 0.825 for the \naive and \structured agents.
+Structured falsification improves counter-example diversity but does not improve classification, and all strategies generate high-quality counter-examples regardless of their detection accuracy---underscoring the gap between generating plausible objections and finding genuine counter-evidence.
+
+The key takeaway is that a practical counter-example machine must be retrieval-augmented: raw LLM reasoning produces compelling but poorly calibrated outputs, while grounding in actual literature enables reliable discrimination between contradicted and supported claims.
+
+Future work should address three priorities: (1)~integrating a retrieval component (e.g., BM25 with neural reranking) to replace gold-standard abstract provision, (2)~evaluating across multiple domains and LLMs to assess generalizability, and (3)~conducting human expert evaluation of counter-example quality and utility for peer review assistance.

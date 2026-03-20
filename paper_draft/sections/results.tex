@@ -1,0 +1,165 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Main Classification Results}
+\label{sec:main_results}
+
+\Tabref{tab:classification} presents the classification performance of all three agent strategies.
+The \evidencegrounded agent achieves the highest \auroc of 0.935, substantially outperforming both the \naive agent (0.839) and the \structured agent (0.825).
+All three strategies significantly outperform the random baseline (\auroc = 0.500), confirming that automated counter-example detection is feasible (H1).
+
+\begin{table}[t]
+    \centering
+    \caption{Classification performance across agent strategies on 100 balanced \scifact claims. Best results in \textbf{bold}. The \evidencegrounded agent achieves 90\% accuracy with an \auroc of 0.935, substantially outperforming both ungrounded strategies.}
+    \label{tab:classification}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        \textbf{Strategy} & \textbf{\auroc [95\% CI]} & \textbf{Accuracy} & \textbf{F1} & \textbf{Precision} & \textbf{Recall} \\
+        \midrule
+        Random baseline & 0.500 & 0.500 & --- & --- & --- \\
+        \naive agent & 0.839 {\scriptsize [0.755, 0.914]} & 0.620 & 0.725 & 0.568 & 1.000 \\
+        \structured agent & 0.825 {\scriptsize [0.738, 0.900]} & 0.690 & 0.760 & 0.620 & 0.980 \\
+        \midrule
+        \evidencegrounded agent & \textbf{0.935} {\scriptsize [0.880, 0.978]} & \textbf{0.900} & \textbf{0.904} & \textbf{0.870} & \textbf{0.940} \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+The accuracy gap is driven primarily by precision.
+Both the \naive and \structured agents achieve near-perfect recall (1.00 and 0.98) but low precision (0.57 and 0.62), indicating that they flag most claims as contradicted---including many that are actually supported.
+The \evidencegrounded agent achieves a much better precision--recall balance (0.87 and 0.94), producing far fewer false positives.
+
+\Figref{fig:roc} shows the ROC curves for all three strategies.
+The \evidencegrounded agent dominates both ungrounded approaches across all operating points, with clear separation visible in the upper-left region of the curve.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.65\linewidth]{figures/roc_curves.png}
+    \caption{ROC curves for the three agent strategies. The \evidencegrounded agent (blue) dominates both ungrounded strategies across all thresholds, achieving an \auroc of 0.935. The \naive (orange) and \structured (green) agents perform similarly, with overlapping curves.}
+    \label{fig:roc}
+\end{figure}
+
+\subsection{Score Calibration}
+\label{sec:calibration}
+
+\Tabref{tab:scores} reveals the key mechanism behind the performance differences: score calibration.
+The \evidencegrounded agent assigns a mean contradiction score of 0.942 to CONTRADICT claims and only 0.132 to SUPPORT claims---a gap of 0.810.
+In contrast, the \naive and \structured agents assign high scores even to SUPPORT claims (0.629 and 0.515), producing score gaps of only 0.231 and 0.177.
+This means the ungrounded agents are systematically over-eager: they find potential contradictions for nearly every claim they encounter.
+
+\begin{table}[t]
+    \centering
+    \caption{Mean contradiction scores by ground-truth label. The \evidencegrounded agent produces well-calibrated scores with a large separation (0.810) between CONTRADICT and SUPPORT claims, while ungrounded agents assign high scores indiscriminately.}
+    \label{tab:scores}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Strategy} & \textbf{CONTRADICT} & \textbf{SUPPORT} & \textbf{Gap} \\
+        \midrule
+        \naive agent & 0.860 & 0.629 & 0.231 \\
+        \structured agent & 0.692 & 0.515 & 0.177 \\
+        \evidencegrounded agent & \textbf{0.942} & \textbf{0.132} & \textbf{0.810} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\Figref{fig:scores} visualizes the score distributions.
+The \evidencegrounded agent produces a bimodal distribution with clear separation, while the \naive and \structured agents show substantial overlap between the two classes.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.65\linewidth]{figures/score_distributions.png}
+    \caption{Score distributions by ground-truth label for each agent strategy. The \evidencegrounded agent \figright produces well-separated distributions, while the \naive \figleft and \structured \figcenter agents show heavy overlap, explaining their lower classification accuracy.}
+    \label{fig:scores}
+\end{figure}
+
+\subsection{Counter-Example Quality}
+\label{sec:quality}
+
+\Tabref{tab:quality} shows that all three strategies generate high-quality counter-examples, with average scores ranging from 8.7 to 9.2 on a 10-point scale.
+The \naive agent achieves the highest average quality (9.2), slightly above the \structured (8.8) and \evidencegrounded (8.7) agents.
+This is a notable finding: the quality of individual counter-examples does not predict classification accuracy.
+The \naive agent generates the most compelling-sounding counter-arguments but is the least reliable at distinguishing genuine contradictions from speculative objections.
+
+\begin{table}[t]
+    \centering
+    \caption{Counter-example quality scores (0--10 scale, LLM-judged, $n=25$ per strategy). All strategies produce high-quality counter-examples. Quality does not predict classification accuracy---the \naive agent generates the highest-quality counter-examples but has lower \auroc than the \evidencegrounded agent.}
+    \label{tab:quality}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Strategy} & \textbf{Relevance} & \textbf{Specificity} & \textbf{Validity} & \textbf{Avg Quality} \\
+        \midrule
+        \naive agent & \textbf{9.7} {\scriptsize $\pm$ 0.5} & \textbf{8.7} {\scriptsize $\pm$ 0.6} & 9.2 {\scriptsize $\pm$ 0.6} & \textbf{9.2} {\scriptsize $\pm$ 0.5} \\
+        \structured agent & 9.1 {\scriptsize $\pm$ 0.7} & 8.2 {\scriptsize $\pm$ 0.8} & \textbf{9.2} {\scriptsize $\pm$ 0.5} & 8.8 {\scriptsize $\pm$ 0.6} \\
+        \evidencegrounded agent & 9.0 {\scriptsize $\pm$ 1.3} & 8.1 {\scriptsize $\pm$ 1.1} & 9.0 {\scriptsize $\pm$ 0.8} & 8.7 {\scriptsize $\pm$ 1.0} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Counter-Example Diversity}
+\label{sec:diversity}
+
+The \structured agent generates the most counter-examples per claim (5.5 on average), nearly double the \naive agent (2.9) and 41\% more than the \evidencegrounded agent (3.9), as shown in \tabref{tab:diversity}.
+The \structured and \evidencegrounded agents both cover 6 unique categories, compared to 5 for the \naive agent.
+While the structured approach does not improve classification accuracy, it does provide broader coverage of potential failure modes---a property that may be valuable for open-ended scientific critique.
+
+\begin{table}[t]
+    \centering
+    \caption{Counter-example diversity across strategies. The \structured agent generates nearly twice as many counter-examples per claim as the \naive agent, though this does not translate to improved classification.}
+    \label{tab:diversity}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Strategy} & \textbf{Avg CEs/claim} & \textbf{Total CEs} & \textbf{Unique Categories} \\
+        \midrule
+        \naive agent & 2.9 & 285 & 5 \\
+        \structured agent & \textbf{5.5} & \textbf{550} & \textbf{6} \\
+        \evidencegrounded agent & 3.9 & 389 & \textbf{6} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Statistical Significance}
+\label{sec:significance}
+
+All pairwise comparisons between the \evidencegrounded agent and ungrounded strategies are statistically significant.
+A paired $t$-test between \naive and \evidencegrounded contradiction scores yields $t = 5.26$, $p < 0.001$.
+McNemar's test between the \structured and \evidencegrounded binary classifications gives $\chi^2 = 18.58$, $p < 0.001$.
+All comparisons remain significant after Bonferroni correction at $\alpha = 0.05$.
+
+\subsection{Hypothesis Testing Summary}
+
+\Tabref{tab:hypotheses} summarizes the results for each pre-registered hypothesis.
+
+\begin{table}[t]
+    \centering
+    \caption{Summary of hypothesis testing results. Evidence grounding (H3) is the dominant factor; structured prompting (H2) does not improve classification over naive prompting.}
+    \label{tab:hypotheses}
+    \begin{tabular}{@{}p{6.5cm}lp{4.5cm}@{}}
+        \toprule
+        \textbf{Hypothesis} & \textbf{Result} & \textbf{Evidence} \\
+        \midrule
+        H1: Agent distinguishes CONTRADICT from SUPPORT & Supported & All \auroc $> 0.82$, $p < 0.001$ vs.\ random \\
+        H2: Structured $>$ Naive for classification & Not supported & Structured \auroc (0.825) $\leq$ Naive \auroc (0.839) \\
+        H3: Evidence-grounded $>$ Ungrounded & Strongly supported & \auroc 0.935 vs.\ 0.839/0.825, $p < 0.001$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Error Analysis}
+\label{sec:errors}
+
+The \evidencegrounded agent makes 10 errors in total: 7 false positives and 3 false negatives.
+
+\para{False positives (7/50 SUPPORT claims).}
+The agent sometimes finds legitimate-sounding contradictions in abstracts that actually support the claim.
+For example, given the claim ``CHEK2 is not associated with breast cancer,'' the agent correctly identified evidence about CHEK2--breast cancer association, but the claim itself is a negative statement that the evidence contradicts.
+This suggests difficulty with negation and indirect contradiction patterns.
+
+\para{False negatives (3/50 CONTRADICT claims).}
+Missed cases occur when the abstract discusses the topic but does not directly state the contradiction in explicit terms.
+For instance, ``Non-invasive ventilation use should be decreased if there is inadequate response'' was missed because the contradicting evidence was implicit rather than stated as a direct rebuttal.
+
+\para{Ungrounded agent errors.}
+The \naive and \structured agents are dominated by false positives---they tend to assume most claims can be challenged, assigning high contradiction scores even to well-supported claims.
+This is a fundamental calibration issue: without access to actual evidence, the LLM defaults to its prior that most scientific claims have some plausible counter-argument, which is true in the abstract but unhelpful for classification.
